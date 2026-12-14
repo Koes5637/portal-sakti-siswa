@@ -313,7 +313,7 @@
                         <i class="ph ph-moon-stars text-emerald-500 text-lg"></i> Kegiatan Ramadhan
                     </h3>
                     
-                    <a href="buku-ramadhan.html" class="card-press block bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 p-6 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-500/30 group">
+                    <a id="card-buku-ramadhan" href="buku-ramadhan.html" class="card-press block bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 p-6 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-500/30 group opacity-90">
                         <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-400/20 rounded-full blur-3xl group-hover:bg-emerald-400/30 transition-colors duration-500"></div>
                         <div class="absolute -left-10 -bottom-10 w-36 h-36 bg-amber-400/15 rounded-full blur-3xl"></div>
                         
@@ -328,11 +328,11 @@
                         </div>
                         
                         <div class="mt-6 pt-5 border-t border-white/10 flex justify-between items-center relative z-10">
-                            <span class="flex items-center gap-2 text-[10px] text-amber-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-amber-400/10 border border-amber-400/20 rounded-lg font-bold">
-                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Jurnal & Tadarus
+                            <span id="badge-status-ramadhan" class="flex items-center gap-2 text-[10px] text-rose-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-rose-500/15 border border-rose-400/30 rounded-lg font-bold">
+                                <i class="ph-fill ph-lock-key text-xs"></i> Belum Dibuka
                             </span>
-                            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white backdrop-blur-sm group-hover:bg-emerald-500 transition-colors">
-                                <i class="ph ph-arrow-right"></i>
+                            <div id="icon-arrow-ramadhan" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 backdrop-blur-sm transition-colors">
+                                <i class="ph ph-lock"></i>
                             </div>
                         </div>
                     </a>
@@ -354,24 +354,37 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-sm text-slate-800 dark:text-white">Upload Foto Profil</h4>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Perbarui foto database</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400" id="status-foto-profil">Perbarui foto database</p>
                             </div>
                         </div>
                         <i class="ph ph-caret-right text-slate-400"></i>
                     </a>
 
-                    <a href="portal-data-wa-ortu.html" class="card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-success/50 transition-colors">
+                    <button type="button" onclick="app.openWaModal('siswa')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-primary/50 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-primary/10 border border-primary/20 text-primary rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                                <i class="ph ph-device-mobile"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">No. WA Siswa</h4>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono" id="display-wa-siswa">Belum diisi</p>
+                            </div>
+                        </div>
+                        <i class="ph ph-pencil-simple text-slate-400"></i>
+                    </button>
+
+                    <button type="button" onclick="app.openWaModal('ortu')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-success/50 transition-colors">
                         <div class="flex items-center gap-4">
                             <div class="w-12 h-12 bg-success/10 border border-success/20 text-success rounded-2xl flex items-center justify-center text-2xl shadow-inner">
                                 <i class="ph ph-whatsapp-logo"></i>
                             </div>
                             <div>
-                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">Update Kontak Wali</h4>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Nomor WA Orang Tua</p>
+                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">No. WA Orang Tua / Wali</h4>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono" id="display-wa-ortu">Belum diisi</p>
                             </div>
                         </div>
-                        <i class="ph ph-caret-right text-slate-400"></i>
-                    </a>
+                        <i class="ph ph-pencil-simple text-slate-400"></i>
+                    </button>
                 </div>
 
                 <div class="pt-8 mt-8 border-t border-slate-200 dark:border-white/10">
@@ -400,11 +413,47 @@
         </div>
     </div>
 
+    <!-- MODAL INPUT / UPDATE KONTAK WA -->
+    <div id="modal-wa" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[120] hidden items-center justify-center p-5">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-white/20 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-wa-title" class="font-bold text-base text-slate-800 dark:text-white">Input Nomor WhatsApp</h3>
+                <button type="button" onclick="app.closeWaModal()" class="text-slate-400 hover:text-danger text-xl"><i class="ph ph-x"></i></button>
+            </div>
+            <p id="modal-wa-desc" class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed"></p>
+            <div class="mb-5">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Nomor WhatsApp Aktif</label>
+                <input type="tel" id="input-wa-number" placeholder="Contoh: 081234567890" class="glow-input w-full p-3.5 rounded-2xl text-sm font-bold tracking-wider">
+                <p id="modal-wa-lock-note" class="hidden text-[11px] text-amber-500 mt-2 font-medium">*Nomor sudah tersimpan dan terkunci. Hubungi Wali Kelas jika perlu reset.</p>
+            </div>
+            <div class="flex gap-3">
+                <button type="button" onclick="app.closeWaModal()" class="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold">Batal</button>
+                <button type="button" id="btn-simpan-wa" onclick="app.simpanWa()" class="flex-1 py-3 rounded-xl bg-primary text-slate-900 text-xs font-bold shadow-lg">Simpan Nomor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFO BUKU RAMADHAN BELUM DIBUKA -->
+    <div id="modal-ramadhan-locked" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[120] hidden items-center justify-center p-5">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-white/20 shadow-2xl text-center">
+            <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="ph-fill ph-lock-key"></i>
+            </div>
+            <h3 class="font-bold text-base text-slate-800 dark:text-white mb-2">Buku Ramadhan Belum Dibuka</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                Aplikasi jurnal ibadah Ramadhan belum diaktifkan oleh guru. Fitur ini akan otomatis terbuka saat bulan suci Ramadhan tiba.
+            </p>
+            <button type="button" onclick="app.closeRamadhanLockedModal()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg transition-colors">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
     <!-- FIREBASE & LOGIC -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
         import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-        import { getFirestore, doc, getDoc, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         const masterConfig = {
             apiKey: "AIzaSyAwIwimlyrE4qQqYa2gA8Pfygd59USsveQ",
@@ -438,7 +487,82 @@
             constructor() {
                 this.nis = localStorage.getItem('student_nis') || '';
                 this.studentData = null;
+                this.ramadhanAktif = false;
+                this.initRamadhanGuard();
                 this.initSmartLogin();
+            }
+
+            initRamadhanGuard() {
+                const card = document.getElementById('card-buku-ramadhan');
+                if (card) {
+                    card.addEventListener('click', (e) => {
+                        if (!this.ramadhanAktif) {
+                            e.preventDefault();
+                            this.openRamadhanLockedModal();
+                        }
+                    });
+                }
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && this.nis && db) {
+                        this.cekStatusRamadhan();
+                    }
+                });
+            }
+
+            openRamadhanLockedModal() {
+                const modal = document.getElementById('modal-ramadhan-locked');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+
+            closeRamadhanLockedModal() {
+                const modal = document.getElementById('modal-ramadhan-locked');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            updateRamadhanCardUI() {
+                const card = document.getElementById('card-buku-ramadhan');
+                const badge = document.getElementById('badge-status-ramadhan');
+                const iconWrap = document.getElementById('icon-arrow-ramadhan');
+
+                if (this.ramadhanAktif) {
+                    card?.classList.remove('opacity-90');
+                    if (badge) {
+                        badge.className = 'flex items-center gap-2 text-[10px] text-amber-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-amber-400/10 border border-amber-400/20 rounded-lg font-bold';
+                        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Jurnal & Tadarus`;
+                    }
+                    if (iconWrap) {
+                        iconWrap.className = 'w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white backdrop-blur-sm group-hover:bg-emerald-500 transition-colors';
+                        iconWrap.innerHTML = `<i class="ph ph-arrow-right"></i>`;
+                    }
+                } else {
+                    card?.classList.add('opacity-90');
+                    if (badge) {
+                        badge.className = 'flex items-center gap-2 text-[10px] text-rose-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-rose-500/15 border border-rose-400/30 rounded-lg font-bold';
+                        badge.innerHTML = `<i class="ph-fill ph-lock-key text-xs"></i> Belum Dibuka`;
+                    }
+                    if (iconWrap) {
+                        iconWrap.className = 'w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 backdrop-blur-sm transition-colors';
+                        iconWrap.innerHTML = `<i class="ph ph-lock"></i>`;
+                    }
+                }
+            }
+
+            async cekStatusRamadhan() {
+                try {
+                    const snap = await getDoc(doc(db, 'pengaturan', 'ramadhan'));
+                    this.ramadhanAktif = snap.exists() && snap.data().aktif === true;
+                } catch (e) {
+                    console.warn('Gagal memeriksa status Buku Ramadhan:', e);
+                    this.ramadhanAktif = false;
+                }
+                this.updateRamadhanCardUI();
             }
 
             async initSmartLogin() {
@@ -547,13 +671,17 @@
                         document.getElementById('header-name').textContent = this.studentData.nama;
                         document.getElementById('header-class').textContent = this.studentData.kelas || "Kelas -";
                         document.getElementById('header-nis').textContent = this.nis;
+                        this.updateProfileUI();
 
                         document.getElementById('view-login').classList.add('hidden');
                         document.getElementById('view-login').classList.remove('flex');
                         document.getElementById('view-main').classList.remove('hidden');
 
-                        // Hitung jumlah tugas/modul yang tersedia untuk notifikasi
-                        this.cekKetersediaanModul();
+                        // Cek ketersediaan modul & status aktivasi Buku Ramadhan dari guru
+                        await Promise.all([
+                            this.cekKetersediaanModul(),
+                            this.cekStatusRamadhan()
+                        ]);
                     } else {
                         this.logout(); 
                     }
@@ -609,7 +737,81 @@
                 const navIndex = tabId === 'home' ? 0 : 1;
                 document.querySelectorAll('.nav-item')[navIndex].classList.add('active');
             }
+			updateProfileUI() {
+                if (!this.studentData) return;
+                const waSiswaEl = document.getElementById('display-wa-siswa');
+                const waOrtuEl = document.getElementById('display-wa-ortu');
+                const fotoStatusEl = document.getElementById('status-foto-profil');
 
+                if (waSiswaEl) waSiswaEl.textContent = this.studentData.hp_siswa ? `${this.studentData.hp_siswa} (Tersimpan)` : 'Belum diisi - Ketuk untuk isi';
+                if (waOrtuEl) waOrtuEl.textContent = this.studentData.hp_ortu ? `${this.studentData.hp_ortu} (Tersimpan)` : 'Belum diisi - Ketuk untuk isi';
+                if (fotoStatusEl && (this.studentData.foto || this.studentData.foto_url)) {
+                    fotoStatusEl.textContent = 'Foto profil sudah terunggah';
+                }
+            }
+
+            openWaModal(jenis) {
+                this.currentWaType = jenis; // 'siswa' atau 'ortu'
+                const isSiswa = jenis === 'siswa';
+                const currentVal = isSiswa ? (this.studentData?.hp_siswa || '') : (this.studentData?.hp_ortu || '');
+
+                document.getElementById('modal-wa-title').textContent = isSiswa ? 'No. WhatsApp Siswa' : 'No. WhatsApp Orang Tua / Wali';
+                document.getElementById('modal-wa-desc').textContent = isSiswa
+                    ? 'Masukkan nomor WhatsApp pribadi Anda yang aktif untuk keperluan koordinasi kelas.'
+                    : 'Masukkan nomor WhatsApp Orang Tua/Wali yang aktif untuk informasi kehadiran dan sekolah.';
+
+                const input = document.getElementById('input-wa-number');
+                const btn = document.getElementById('btn-simpan-wa');
+                const lockNote = document.getElementById('modal-wa-lock-note');
+
+                input.value = currentVal;
+                if (currentVal) {
+                    input.disabled = true;
+                    btn.classList.add('hidden');
+                    lockNote.classList.remove('hidden');
+                } else {
+                    input.disabled = false;
+                    btn.classList.remove('hidden');
+                    lockNote.classList.add('hidden');
+                }
+
+                const modal = document.getElementById('modal-wa');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            closeWaModal() {
+                const modal = document.getElementById('modal-wa');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            async simpanWa() {
+                const raw = document.getElementById('input-wa-number').value.trim();
+                const digits = raw.replace(/\D/g, '');
+                if (digits.length < 10 || digits.length > 15) {
+                    return alert('Masukkan nomor WhatsApp yang valid (10–15 digit angka).');
+                }
+
+                const btn = document.getElementById('btn-simpan-wa');
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+
+                try {
+                    const fieldName = this.currentWaType === 'siswa' ? 'hp_siswa' : 'hp_ortu';
+                    await setDoc(doc(db, 'siswa', this.nis), { [fieldName]: digits }, { merge: true });
+                    this.studentData[fieldName] = digits;
+                    this.updateProfileUI();
+                    this.closeWaModal();
+                    alert('Nomor WhatsApp berhasil disimpan!');
+                } catch (e) {
+                    console.error(e);
+                    alert('Gagal menyimpan nomor: ' + e.message);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Simpan Nomor';
+                }
+            }
             logout() {
                 if(confirm("Apakah Anda yakin ingin keluar dari sistem?")) {
                     localStorage.removeItem('student_nis');
