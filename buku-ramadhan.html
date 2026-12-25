@@ -290,6 +290,42 @@
                 break-inside: avoid;
             }
         }
+		
+		/* Mode Tampilan Tadarus Al-Qur'an: sembunyikan Latin / Terjemahan */
+        #quran-reader-view.hide-latin .ayah-latin {
+            display: none !important;
+        }
+        #quran-reader-view.hide-translation .ayah-translation {
+            display: none !important;
+        }
+        /* Sembunyikan pembatas/wrapper kosong saat mode Arab Saja aktif */
+        #quran-reader-view.arabic-only .ayah-meta-wrap {
+            display: none !important;
+        }
+
+        /* Gaya tombol toggle aktif & nonaktif */
+        .reader-toggle-btn {
+            transition: all 0.2s ease;
+        }
+        .reader-toggle-btn.is-on {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #047857;
+        }
+        html.dark .reader-toggle-btn.is-on {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+        }
+        .reader-toggle-btn.is-off {
+            background: rgba(148, 163, 184, 0.12);
+            border-color: rgba(148, 163, 184, 0.28);
+            color: #64748b;
+        }
+        html.dark .reader-toggle-btn.is-off {
+            color: #94a3b8;
+        }
+		
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-deep dark:text-slate-100 transition-colors duration-300">
@@ -698,9 +734,7 @@
                             <h3 id="reader-surah-title" class="text-xs font-extrabold text-slate-800 dark:text-white truncate">1. Al-Fatihah</h3>
                             <p id="reader-surah-meta" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">7 Ayat • Mekah</p>
                         </div>
-                        <button type="button" id="btn-toggle-trans" onclick="app.toggleTranslation()" class="h-8 px-2.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold shrink-0 transition">
-                            Terjemah: ON
-                        </button>
+						<div class="w-16 shrink-0" aria-hidden="true"></div>
                     </div>
 
                     <!-- Pemilih 2 Versi Khat & Ukuran Huruf -->
@@ -729,6 +763,22 @@
                         </button>
                         <button type="button" id="btn-reset-surah" onclick="app.resetCurrentSurahProgress()" class="hidden py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold transition">
                             Reset Penanda Surah
+                        </button>
+                    </div>
+
+                    <!-- Toggle Tampilan Bacaan: Latin / Terjemahan / Arab Saja -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
+                        <button type="button" id="btn-toggle-latin" onclick="app.toggleQuranOption('latin')" class="reader-toggle-btn is-on px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+                            <i id="icon-toggle-latin" class="ph-fill ph-eye text-xs"></i>
+                            <span>Latin</span>
+                        </button>
+                        <button type="button" id="btn-toggle-translation" onclick="app.toggleQuranOption('translation')" class="reader-toggle-btn is-on px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 active:scale-95">
+                            <i id="icon-toggle-translation" class="ph-fill ph-eye text-xs"></i>
+                            <span>Terjemahan</span>
+                        </button>
+                        <button type="button" id="btn-arabic-only" onclick="app.toggleArabicOnly()" class="reader-toggle-btn is-off px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 active:scale-95 ml-auto">
+                            <i class="ph-fill ph-book-open text-xs"></i>
+                            <span id="label-arabic-only">Arab Saja</span>
                         </button>
                     </div>
                 </div>
@@ -1330,6 +1380,7 @@
                 this.applySchoolLogo();
                 this.initResponsiveLayout();
                 this.applyArabicSizeStyle();
+                this.initQuranDisplayPrefs();
                 this.renderDayPills();
                 this.renderSholatSunnahChips();
                 this.renderKebaikanChips();
@@ -1396,6 +1447,69 @@
                 if (reader) reader.style.setProperty('--arabic-font-size', `${this.arabicFontSize}px`);
                 const lbl = document.getElementById('arabic-size-label');
                 if (lbl) lbl.textContent = `${this.arabicFontSize}px`;
+            }
+			
+			initQuranDisplayPrefs() {
+                this.showLatin = localStorage.getItem('ramadhan_show_latin') !== 'false';
+                this.showTranslation = localStorage.getItem('ramadhan_show_translation') !== 'false';
+                this.applyQuranDisplayPrefs();
+            }
+
+            applyQuranDisplayPrefs() {
+                const reader = document.getElementById('quran-reader-view');
+                if (!reader) return;
+
+                const isArabicOnly = !this.showLatin && !this.showTranslation;
+                reader.classList.toggle('hide-latin', !this.showLatin);
+                reader.classList.toggle('hide-translation', !this.showTranslation);
+                reader.classList.toggle('arabic-only', isArabicOnly);
+
+                const setBtnState = (btnId, iconId, isOn) => {
+                    const btn = document.getElementById(btnId);
+                    const icon = document.getElementById(iconId);
+                    if (btn) {
+                        btn.classList.toggle('is-on', isOn);
+                        btn.classList.toggle('is-off', !isOn);
+                        btn.setAttribute('aria-pressed', String(isOn));
+                    }
+                    if (icon) {
+                        icon.className = isOn ? 'ph-fill ph-eye text-xs' : 'ph ph-eye-slash text-xs';
+                    }
+                };
+
+                setBtnState('btn-toggle-latin', 'icon-toggle-latin', this.showLatin);
+                setBtnState('btn-toggle-translation', 'icon-toggle-translation', this.showTranslation);
+
+                const arabBtn = document.getElementById('btn-arabic-only');
+                const arabLabel = document.getElementById('label-arabic-only');
+                if (arabBtn) {
+                    arabBtn.classList.toggle('is-on', isArabicOnly);
+                    arabBtn.classList.toggle('is-off', !isArabicOnly);
+                    arabBtn.setAttribute('aria-pressed', String(isArabicOnly));
+                }
+                if (arabLabel) {
+                    arabLabel.textContent = isArabicOnly ? 'Tampil Semua' : 'Arab Saja';
+                }
+            }
+
+            toggleQuranOption(type) {
+                if (type === 'latin') {
+                    this.showLatin = !this.showLatin;
+                    localStorage.setItem('ramadhan_show_latin', String(this.showLatin));
+                } else if (type === 'translation') {
+                    this.showTranslation = !this.showTranslation;
+                    localStorage.setItem('ramadhan_show_translation', String(this.showTranslation));
+                }
+                this.applyQuranDisplayPrefs();
+            }
+
+            toggleArabicOnly() {
+                const isArabicOnly = !this.showLatin && !this.showTranslation;
+                this.showLatin = isArabicOnly;
+                this.showTranslation = isArabicOnly;
+                localStorage.setItem('ramadhan_show_latin', String(this.showLatin));
+                localStorage.setItem('ramadhan_show_translation', String(this.showTranslation));
+                this.applyQuranDisplayPrefs();
             }
 
             changeArabicSize(delta) {
@@ -2481,9 +2595,9 @@
                                 </button>
                             </div>
                             <p class="arabic-text text-slate-900 dark:text-white">${arabicHtml}</p>
-                            <div class="trans-block ${this.showTranslation ? '' : 'hidden'} space-y-1 pt-2 border-t border-slate-200/60 dark:border-slate-700/50">
-                                <p class="text-[11px] italic text-emerald-700 dark:text-emerald-300 leading-relaxed">${this.escapeHtml(a.teksLatin || '')}</p>
-                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${this.escapeHtml(a.teksIndonesia || '')}</p>
+                            <div class="ayah-meta-wrap space-y-1 pt-2 border-t border-slate-200/60 dark:border-slate-700/50">
+                                <p class="ayah-latin text-[11px] italic text-emerald-700 dark:text-emerald-300 leading-relaxed">${this.escapeHtml(a.teksLatin || '')}</p>
+                                <p class="ayah-translation text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${this.escapeHtml(a.teksIndonesia || '')}</p>
                             </div>
                         </div>
                     `;
@@ -2491,12 +2605,7 @@
             }
 
             toggleTranslation() {
-                this.showTranslation = !this.showTranslation;
-                const btn = document.getElementById('btn-toggle-trans');
-                if (btn) btn.textContent = `Terjemah: ${this.showTranslation ? 'ON' : 'OFF'}`;
-                document.querySelectorAll('.trans-block').forEach(el => {
-                    el.classList.toggle('hidden', !this.showTranslation);
-                });
+                this.toggleQuranOption('translation');
             }
 
             closeSurahReader() {
