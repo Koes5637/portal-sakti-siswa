@@ -2,7 +2,7 @@
 <html lang="id" class="antialiased">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Siswa - Comfort & Glow</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
@@ -91,21 +91,51 @@
             box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
         }
 
+        /* Shell Responsif: HP (penuh) -> Tablet (dock bawah) -> Laptop (sidebar kiri) */
         .app-container {
-            max-width: 480px;
+            width: 100%;
+            max-width: 100%;
             margin: 0 auto;
             min-height: 100vh;
             position: relative;
-            padding-bottom: 90px;
+        }
+        @media (min-width: 1024px) {
+            .app-container {
+                max-width: 1440px;
+            }
         }
         
         .page { display: none; animation: fadeIn 0.4s ease-out forwards; }
         .page.active { display: block; }
         
-        .nav-item { color: #64748b; transition: all 0.3s; }
+        .nav-item { color: #64748b; transition: all 0.25s ease; }
         html.dark .nav-item { color: #94a3b8; }
-        .nav-item.active { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
-        .nav-item.active i { font-weight: bold; transform: scale(1.15) translateY(-2px); }
+        .nav-item.active { color: #0284c7; }
+        html.dark .nav-item.active { color: #38bdf8; }
+
+        #mobile-bottom-nav .nav-item.active { text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+        #mobile-bottom-nav .nav-item.active i { font-weight: bold; transform: scale(1.15) translateY(-2px); }
+
+        #desktop-sidebar .nav-item {
+            border: 1px solid transparent;
+        }
+        #desktop-sidebar .nav-item:hover {
+            background: rgba(56, 189, 248, 0.10);
+            color: #0284c7;
+        }
+        html.dark #desktop-sidebar .nav-item:hover {
+            color: #38bdf8;
+        }
+        #desktop-sidebar .nav-item.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.12));
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #0284c7;
+        }
+        html.dark #desktop-sidebar .nav-item.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.20), rgba(129, 140, 248, 0.14));
+            border-color: rgba(56, 189, 248, 0.40);
+            color: #38bdf8;
+        }
         
         .card-press { transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s; }
         .card-press:active { transform: scale(0.96); box-shadow: none; }
@@ -198,213 +228,274 @@
 
         <!-- VIEW: MAIN DASHBOARD -->
         <div id="view-main" class="hidden">
-            
-            <header class="pt-10 pb-6 px-6 glass-panel sticky top-0 z-40 rounded-b-3xl shadow-[0_10px_30px_-10px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]">
-                
-                <button onclick="window.toggleTheme()" class="absolute top-6 right-6 p-2 bg-slate-200/50 dark:bg-slate-800/50 rounded-xl text-slate-600 dark:text-slate-300 hover:text-primary transition-all border border-white/20">
-                    <i class="ph ph-moon dark:hidden text-lg"></i>
-                    <i class="ph ph-sun hidden dark:block text-lg"></i>
-                </button>
+            <div class="w-full lg:flex lg:items-start lg:gap-3 pb-[90px] md:pb-[108px] lg:pb-8">
 
-                <div class="flex flex-col items-center text-center mt-2">
-                    <img src="Logo.png" alt="Logo Sekolah" class="h-16 mb-4 object-contain drop-shadow-md" onerror="this.style.display='none'">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white leading-tight tracking-tight" id="header-name">Nama Siswa</h2>
-                    <div class="flex items-center gap-2 mt-2">
-                        <span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full border border-primary/20 uppercase tracking-widest" id="header-class">Kelas</span>
-                        <span class="px-3 py-1 bg-slate-200/50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 text-[10px] font-mono rounded-full border border-white/10" id="header-nis">NIS</span>
+                <!-- SIDEBAR NAVIGASI (KHUSUS LAPTOP / DESKTOP >= 1024px) -->
+                <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:p-4 lg:pr-0 z-30">
+                    <div class="glass-panel rounded-3xl p-4 flex flex-col h-full">
+                        <!-- Brand & Logo Sekolah -->
+                        <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200/70 dark:border-slate-700/60">
+                            <img id="sidebar-school-logo" src="Logo.png" alt="Logo Sekolah" class="w-11 h-11 rounded-2xl object-contain bg-white/80 dark:bg-slate-800/80 p-1 shadow-sm shrink-0" onerror="this.classList.add('hidden'); document.getElementById('sidebar-fallback-icon')?.classList.remove('hidden');">
+                            <div id="sidebar-fallback-icon" class="hidden w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                                <i class="ph-fill ph-graduation-cap"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h1 class="text-xs font-extrabold font-cyber tracking-wide text-slate-800 dark:text-white leading-tight">PORTAL SISWA</h1>
+                                <p class="text-[10px] font-bold text-sky-600 dark:text-primary uppercase tracking-wider mt-0.5">Comfort &amp; Glow • SAKTI</p>
+                            </div>
+                        </div>
+
+                        <!-- Menu Utama Vertikal -->
+                        <div class="space-y-1.5 flex-1">
+                            <button type="button" data-nav="home" onclick="app.switchTab('home')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                                <i class="ph ph-house text-xl shrink-0"></i>
+                                <div class="min-w-0">
+                                    <span class="block text-xs font-extrabold leading-tight">Beranda</span>
+                                    <span class="block text-[10px] opacity-70 truncate">Pintu Gerbang Aplikasi</span>
+                                </div>
+                            </button>
+                            <button type="button" data-nav="profile" onclick="app.switchTab('profile')" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                                <i class="ph ph-user text-xl shrink-0"></i>
+                                <div class="min-w-0">
+                                    <span class="block text-xs font-extrabold leading-tight">Profil &amp; Data</span>
+                                    <span class="block text-[10px] opacity-70 truncate">Foto &amp; Kontak WhatsApp</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Aksi Keluar Cepat & Versi -->
+                        <div class="pt-4 mt-4 border-t border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                            <button type="button" onclick="app.logout()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-danger/10 border border-danger/20 text-danger font-bold rounded-2xl hover:bg-danger hover:text-white transition-all text-xs uppercase tracking-wider">
+                                <i class="ph ph-sign-out text-base"></i>
+                                <span>Keluar Akun</span>
+                            </button>
+                            <p class="text-center text-[9px] text-slate-400 dark:text-slate-500 font-mono uppercase tracking-widest">
+                                Secure Student Hub v2.0
+                            </p>
+                        </div>
                     </div>
-                </div>
-            </header>
+                </aside>
+
+                <!-- AREA KONTEN UTAMA -->
+                <div id="main-content" class="flex-1 min-w-0 w-full">
+
+                    <!-- HEADER STICKY ADAPTIF -->
+                    <header class="sticky top-0 lg:top-4 z-40 glass-panel rounded-b-3xl lg:rounded-3xl mx-0 lg:mx-4 px-5 md:px-6 pt-8 pb-5 md:py-4 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-all">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div class="flex flex-col md:flex-row items-center gap-3 md:gap-4 text-center md:text-left mt-1 md:mt-0 min-w-0">
+                                <div class="lg:hidden shrink-0">
+                                    <img id="header-school-logo" src="Logo.png" alt="Logo Sekolah" class="h-14 md:h-12 object-contain drop-shadow-md" onerror="this.style.display='none'">
+                                </div>
+                                <div class="min-w-0">
+                                    <h2 class="text-lg md:text-xl font-bold text-slate-900 dark:text-white leading-tight tracking-tight truncate" id="header-name">Nama Siswa</h2>
+                                    <div class="flex items-center justify-center md:justify-start gap-2 mt-1.5 flex-wrap">
+                                        <span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full border border-primary/20 uppercase tracking-widest" id="header-class">Kelas</span>
+                                        <span class="px-3 py-1 bg-slate-200/50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 text-[10px] font-mono rounded-full border border-white/10" id="header-nis">NIS</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="window.toggleTheme()" class="absolute top-5 right-5 md:static p-2.5 bg-slate-200/50 dark:bg-slate-800/50 rounded-xl text-slate-600 dark:text-slate-300 hover:text-primary transition-all border border-white/20 shrink-0" title="Ganti Tema">
+                                <i class="ph ph-moon dark:hidden text-lg"></i>
+                                <i class="ph ph-sun hidden dark:block text-lg"></i>
+                            </button>
+                        </div>
+                    </header>
 
             <!-- TAB 1: BERANDA (HOME) -->
-            <div id="page-home" class="page active p-6 space-y-8">
-                
-                <!-- Section: Presensi -->
-                <div>
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <i class="ph ph-calendar-check text-primary text-lg"></i> Modul Kehadiran
-                    </h3>
-                    
-                    <div class="grid grid-cols-2 gap-4">
-                        <a href="presensi-global-siswa.html" class="card-press block glass-panel p-5 rounded-3xl border border-white/20 hover:border-primary/50 relative overflow-hidden group">
-                            <div class="absolute -right-4 -top-4 w-20 h-20 bg-primary/10 rounded-full blur-xl group-hover:bg-primary/20 transition-all"></div>
-                            <div class="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center text-2xl mb-4 border border-primary/20 shadow-inner">
-                                <i class="ph ph-buildings"></i>
-                            </div>
-                            <h4 class="font-bold text-sm text-slate-800 dark:text-white leading-tight mb-1">Presensi<br>Piket</h4>
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400">Gerbang Sekolah</p>
-                        </a>
+                    <div id="page-home" class="page active px-4 md:px-6 lg:px-4 pt-5 md:pt-6 pb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
 
-                        <a href="aplikasi-presensi-siswa.html" class="card-press block glass-panel p-5 rounded-3xl border border-white/20 hover:border-success/50 relative overflow-hidden group">
-                            <div class="absolute -right-4 -top-4 w-20 h-20 bg-success/10 rounded-full blur-xl group-hover:bg-success/20 transition-all"></div>
-                            <div class="w-12 h-12 bg-success/10 text-success rounded-2xl flex items-center justify-center text-2xl mb-4 border border-success/20 shadow-inner">
-                                <i class="ph ph-chalkboard-teacher"></i>
+                            <!-- Section: Presensi -->
+                            <div class="flex flex-col">
+                                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                                    <i class="ph ph-calendar-check text-primary text-lg"></i> Modul Kehadiran
+                                </h3>
+                                
+                                <div class="grid grid-cols-2 gap-3.5 xl:gap-4 flex-1">
+                                    <a href="presensi-global-siswa.html" class="card-press flex flex-col h-full glass-panel p-4 xl:p-5 rounded-3xl border border-white/20 hover:border-primary/50 relative overflow-hidden group">
+                                        <div class="absolute -right-4 -top-4 w-20 h-20 bg-primary/10 rounded-full blur-xl group-hover:bg-primary/20 transition-all"></div>
+                                        <div class="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center text-2xl mb-4 border border-primary/20 shadow-inner shrink-0">
+                                            <i class="ph ph-buildings"></i>
+                                        </div>
+                                        <h4 class="font-bold text-sm text-slate-800 dark:text-white leading-tight mb-1">Presensi<br>Piket</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Gerbang Sekolah</p>
+                                    </a>
+
+                                    <a href="aplikasi-presensi-siswa.html" class="card-press flex flex-col h-full glass-panel p-4 xl:p-5 rounded-3xl border border-white/20 hover:border-success/50 relative overflow-hidden group">
+                                        <div class="absolute -right-4 -top-4 w-20 h-20 bg-success/10 rounded-full blur-xl group-hover:bg-success/20 transition-all"></div>
+                                        <div class="w-12 h-12 bg-success/10 text-success rounded-2xl flex items-center justify-center text-2xl mb-4 border border-success/20 shadow-inner shrink-0">
+                                            <i class="ph ph-chalkboard-teacher"></i>
+                                        </div>
+                                        <h4 class="font-bold text-sm text-slate-800 dark:text-white leading-tight mb-1">Presensi<br>Kelas</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Guru Mapel</p>
+                                    </a>
+                                </div>
                             </div>
-                            <h4 class="font-bold text-sm text-slate-800 dark:text-white leading-tight mb-1">Presensi<br>Kelas</h4>
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400">Guru Mapel</p>
-                        </a>
+
+                            <!-- Section: Ujian Utama -->
+                            <div class="flex flex-col">
+                                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                                    <i class="ph ph-exam text-accent text-lg"></i> Evaluasi Akademik
+                                </h3>
+                                
+                                <a href="portal-ujian-siswa.html" class="card-press flex-1 flex flex-col justify-between bg-slate-900 p-5 xl:p-6 rounded-3xl shadow-2xl relative overflow-hidden border border-slate-700 group">
+                                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-accent/30 rounded-full blur-3xl group-hover:bg-accent/40 transition-colors duration-500"></div>
+                                    <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+                                    
+                                    <div class="flex items-center gap-4 xl:gap-5 relative z-10">
+                                        <div class="w-14 h-14 xl:w-16 xl:h-16 bg-gradient-to-br from-accent to-fuchsia-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20 shrink-0">
+                                            <i class="ph ph-laptop"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="font-bold text-lg xl:text-xl text-white mb-1 tracking-wide font-cyber">PORTAL UJIAN</h4>
+                                            <p class="text-xs text-slate-400">Akses Ujian Semester (PAS/PAT/PSAJ)</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-6 pt-5 border-t border-slate-700/50 flex justify-between items-center relative z-10">
+                                        <span class="flex items-center gap-2 text-[10px] text-accent font-mono uppercase tracking-widest px-3 py-1.5 bg-accent/10 border border-accent/20 rounded-lg font-bold">
+                                            <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span> Secure Mode
+                                        </span>
+                                        <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white backdrop-blur-sm group-hover:bg-primary transition-colors shrink-0">
+                                            <i class="ph ph-arrow-right"></i>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <!-- SECTION BARU: RUANG BELAJAR (MODUL & TUGAS) -->
+                            <div class="flex flex-col">
+                                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                                    <i class="ph ph-books text-indigo-500 text-lg"></i> Pustaka &amp; Latihan
+                                </h3>
+                                
+                                <a href="ruang-belajar.html" class="card-press flex-1 flex flex-col justify-between bg-white dark:bg-slate-800 p-5 xl:p-6 rounded-3xl shadow-xl relative overflow-hidden border border-slate-200 dark:border-slate-700 group">
+                                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/30 transition-colors duration-500"></div>
+                                    
+                                    <div class="flex items-center gap-4 xl:gap-5 relative z-10">
+                                        <div class="w-14 h-14 xl:w-16 xl:h-16 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20 shrink-0">
+                                            <i class="ph ph-student"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="font-bold text-lg xl:text-xl text-slate-800 dark:text-white mb-1 tracking-wide font-cyber">RUANG BELAJAR</h4>
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Materi Pelajaran, KBM Harian, Latihan TKA &amp; UTBK.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700/50 flex justify-between items-center relative z-10">
+                                        <span id="badge-tugas-aktif" class="flex items-center gap-2 text-[10px] text-indigo-500 dark:text-indigo-400 font-mono uppercase tracking-widest px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800/50 rounded-lg font-bold transition-colors">
+                                            Cek Etalase Modul
+                                        </span>
+                                        <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">
+                                            <i class="ph ph-arrow-right"></i>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            
+                            <!-- SECTION BARU: BUKU RAMADHAN DIGITAL -->
+                            <div class="flex flex-col">
+                                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                                    <i class="ph ph-moon-stars text-emerald-500 text-lg"></i> Kegiatan Ramadhan
+                                </h3>
+                                
+                                <a id="card-buku-ramadhan" href="buku-ramadhan.html" class="card-press flex-1 flex flex-col justify-between bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 p-5 xl:p-6 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-500/30 group opacity-90">
+                                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-400/20 rounded-full blur-3xl group-hover:bg-emerald-400/30 transition-colors duration-500"></div>
+                                    <div class="absolute -left-10 -bottom-10 w-36 h-36 bg-amber-400/15 rounded-full blur-3xl"></div>
+                                    
+                                    <div class="flex items-center gap-4 xl:gap-5 relative z-10">
+                                        <div class="w-14 h-14 xl:w-16 xl:h-16 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20 shrink-0">
+                                            <i class="ph ph-mosque"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="font-bold text-lg xl:text-xl text-white mb-1 tracking-wide font-cyber">BUKU RAMADHAN</h4>
+                                            <p class="text-[11px] text-emerald-100/80 leading-tight">Jurnal Ibadah 30 Hari, Tadarus Al-Qur'an, Misi Harian &amp; Lencana.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-6 pt-5 border-t border-white/10 flex justify-between items-center relative z-10">
+                                        <span id="badge-status-ramadhan" class="flex items-center gap-2 text-[10px] text-rose-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-rose-500/15 border border-rose-400/30 rounded-lg font-bold">
+                                            <i class="ph-fill ph-lock-key text-xs"></i> Belum Dibuka
+                                        </span>
+                                        <div id="icon-arrow-ramadhan" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 backdrop-blur-sm transition-colors shrink-0">
+                                            <i class="ph ph-lock"></i>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-
-                <!-- Section: Ujian Utama -->
-                <div>
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <i class="ph ph-exam text-accent text-lg"></i> Evaluasi Akademik
-                    </h3>
-                    
-                    <a href="portal-ujian-siswa.html" class="card-press block bg-slate-900 p-6 rounded-3xl shadow-2xl relative overflow-hidden border border-slate-700 group">
-                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-accent/30 rounded-full blur-3xl group-hover:bg-accent/40 transition-colors duration-500"></div>
-                        <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
-                        
-                        <div class="flex items-center gap-5 relative z-10">
-                            <div class="w-16 h-16 bg-gradient-to-br from-accent to-fuchsia-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20">
-                                <i class="ph ph-laptop"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xl text-white mb-1 tracking-wide font-cyber">PORTAL UJIAN</h4>
-                                <p class="text-xs text-slate-400">Akses Ujian Semester (PAS/PAT/PSAJ)</p>
-                            </div>
-                        </div>
-                        
-                        <div class="mt-6 pt-5 border-t border-slate-700/50 flex justify-between items-center relative z-10">
-                            <span class="flex items-center gap-2 text-[10px] text-accent font-mono uppercase tracking-widest px-3 py-1.5 bg-accent/10 border border-accent/20 rounded-lg font-bold">
-                                <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span> Secure Mode
-                            </span>
-                            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white backdrop-blur-sm group-hover:bg-primary transition-colors">
-                                <i class="ph ph-arrow-right"></i>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-				<!-- SECTION BARU: RUANG BELAJAR (MODUL & TUGAS) -->
-                <div>
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <i class="ph ph-books text-indigo-500 text-lg"></i> Pustaka & Latihan
-                    </h3>
-                    
-                    <a href="ruang-belajar.html" class="card-press block bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-xl relative overflow-hidden border border-slate-200 dark:border-slate-700 group">
-                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/30 transition-colors duration-500"></div>
-                        
-                        <div class="flex items-center gap-5 relative z-10">
-                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20">
-                                <i class="ph ph-student"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xl text-slate-800 dark:text-white mb-1 tracking-wide font-cyber">RUANG BELAJAR</h4>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Materi Pelajaran, KBM Harian, Latihan TKA & UTBK.</p>
-                            </div>
-                        </div>
-                        
-                        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700/50 flex justify-between items-center relative z-10">
-                            <span id="badge-tugas-aktif" class="flex items-center gap-2 text-[10px] text-indigo-500 dark:text-indigo-400 font-mono uppercase tracking-widest px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800/50 rounded-lg font-bold transition-colors">
-                                Cek Etalase Modul
-                            </span>
-                            <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                <i class="ph ph-arrow-right"></i>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-				
-				<!-- SECTION BARU: BUKU RAMADHAN DIGITAL -->
-                <div>
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                        <i class="ph ph-moon-stars text-emerald-500 text-lg"></i> Kegiatan Ramadhan
-                    </h3>
-                    
-                    <a id="card-buku-ramadhan" href="buku-ramadhan.html" class="card-press block bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 p-6 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-500/30 group opacity-90">
-                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-400/20 rounded-full blur-3xl group-hover:bg-emerald-400/30 transition-colors duration-500"></div>
-                        <div class="absolute -left-10 -bottom-10 w-36 h-36 bg-amber-400/15 rounded-full blur-3xl"></div>
-                        
-                        <div class="flex items-center gap-5 relative z-10">
-                            <div class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg border border-white/20">
-                                <i class="ph ph-mosque"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-xl text-white mb-1 tracking-wide font-cyber">BUKU RAMADHAN</h4>
-                                <p class="text-[11px] text-emerald-100/80 leading-tight">Jurnal Ibadah 30 Hari, Tadarus Al-Qur'an, Misi Harian & Lencana.</p>
-                            </div>
-                        </div>
-                        
-                        <div class="mt-6 pt-5 border-t border-white/10 flex justify-between items-center relative z-10">
-                            <span id="badge-status-ramadhan" class="flex items-center gap-2 text-[10px] text-rose-300 font-mono uppercase tracking-widest px-3 py-1.5 bg-rose-500/15 border border-rose-400/30 rounded-lg font-bold">
-                                <i class="ph-fill ph-lock-key text-xs"></i> Belum Dibuka
-                            </span>
-                            <div id="icon-arrow-ramadhan" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 backdrop-blur-sm transition-colors">
-                                <i class="ph ph-lock"></i>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-            </div>
 
             <!-- TAB 2: PROFIL & PENGATURAN (BACK PAGE) -->
-            <div id="page-profile" class="page p-6 space-y-6">
-                <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                    <i class="ph ph-gear text-slate-400 text-lg"></i> Pengaturan Data
-                </h3>
+                    <div id="page-profile" class="page px-4 md:px-6 lg:px-4 pt-5 md:pt-6 pb-6 space-y-6">
+                        <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                            <i class="ph ph-gear text-slate-400 text-lg"></i> Pengaturan Data
+                        </h3>
 
-                <div class="space-y-4">
-                    <a href="portal-upload-foto.html" class="card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-primary/50 transition-colors">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-primary/10 border border-primary/20 text-primary rounded-2xl flex items-center justify-center text-2xl shadow-inner">
-                                <i class="ph ph-camera"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">Upload Foto Profil</h4>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400" id="status-foto-profil">Perbarui foto database</p>
-                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            <a href="portal-upload-foto.html" class="card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-primary/50 transition-colors gap-3">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <div class="w-12 h-12 bg-primary/10 border border-primary/20 text-primary rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                        <i class="ph ph-camera"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">Upload Foto Profil</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate" id="status-foto-profil">Perbarui foto database</p>
+                                    </div>
+                                </div>
+                                <i class="ph ph-caret-right text-slate-400 shrink-0"></i>
+                            </a>
+
+                            <button type="button" onclick="app.openWaModal('siswa')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-primary/50 transition-colors gap-3">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <div class="w-12 h-12 bg-primary/10 border border-primary/20 text-primary rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                        <i class="ph ph-device-mobile"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">No. WA Siswa</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate" id="display-wa-siswa">Belum diisi</p>
+                                    </div>
+                                </div>
+                                <i class="ph ph-pencil-simple text-slate-400 shrink-0"></i>
+                            </button>
+
+                            <button type="button" onclick="app.openWaModal('ortu')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-success/50 transition-colors gap-3">
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <div class="w-12 h-12 bg-success/10 border border-success/20 text-success rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0">
+                                        <i class="ph ph-whatsapp-logo"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-slate-800 dark:text-white truncate">No. WA Orang Tua / Wali</h4>
+                                        <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate" id="display-wa-ortu">Belum diisi</p>
+                                    </div>
+                                </div>
+                                <i class="ph ph-pencil-simple text-slate-400 shrink-0"></i>
+                            </button>
                         </div>
-                        <i class="ph ph-caret-right text-slate-400"></i>
-                    </a>
 
-                    <button type="button" onclick="app.openWaModal('siswa')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-primary/50 transition-colors">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-primary/10 border border-primary/20 text-primary rounded-2xl flex items-center justify-center text-2xl shadow-inner">
-                                <i class="ph ph-device-mobile"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">No. WA Siswa</h4>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono" id="display-wa-siswa">Belum diisi</p>
-                            </div>
+                        <div class="pt-6 mt-6 border-t border-slate-200 dark:border-white/10 flex md:justify-end">
+                            <button type="button" onclick="app.logout()" class="w-full md:w-auto md:px-10 flex items-center justify-center gap-2 py-4 bg-danger/10 border border-danger/20 text-danger font-bold rounded-2xl hover:bg-danger hover:text-white transition-all transform active:scale-95 shadow-sm uppercase tracking-wider text-sm">
+                                <i class="ph ph-sign-out text-xl"></i> Keluar Akun
+                            </button>
                         </div>
-                        <i class="ph ph-pencil-simple text-slate-400"></i>
-                    </button>
-
-                    <button type="button" onclick="app.openWaModal('ortu')" class="w-full text-left card-press flex items-center justify-between p-5 glass-panel rounded-3xl hover:border-success/50 transition-colors">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-success/10 border border-success/20 text-success rounded-2xl flex items-center justify-center text-2xl shadow-inner">
-                                <i class="ph ph-whatsapp-logo"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">No. WA Orang Tua / Wali</h4>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono" id="display-wa-ortu">Belum diisi</p>
-                            </div>
+                        
+                        <div class="text-center text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-8 uppercase tracking-widest">
+                            Secure Student Hub v2.0<br>&copy; Comfort &amp; Glow
                         </div>
-                        <i class="ph ph-pencil-simple text-slate-400"></i>
-                    </button>
-                </div>
+                    </div>
 
-                <div class="pt-8 mt-8 border-t border-slate-200 dark:border-white/10">
-                    <button onclick="app.logout()" class="w-full flex items-center justify-center gap-2 py-4 bg-danger/10 border border-danger/20 text-danger font-bold rounded-2xl hover:bg-danger hover:text-white transition-all transform active:scale-95 shadow-sm uppercase tracking-wider text-sm">
-                        <i class="ph ph-sign-out text-xl"></i> Keluar Akun
-                    </button>
-                </div>
-                
-                <div class="text-center text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-8 uppercase tracking-widest">
-                    Secure Student Hub v2.0<br>&copy; Comfort & Glow
-                </div>
-            </div>
+                </div><!-- Penutup #main-content -->
+            </div><!-- Penutup wrapper layout desktop -->
 
-            <!-- BOTTOM NAVIGATION -->
-            <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-[480px] glass-panel border-t border-white/20 flex justify-around py-3 pb-8 z-50 rounded-t-3xl">
-                <button onclick="app.switchTab('home')" class="nav-item active flex flex-col items-center gap-1.5 w-20 py-2">
+            <!-- BOTTOM NAVIGATION (HP PENUH / TABLET DOCK / SEMBUNYI DI LAPTOP) -->
+            <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-full md:max-w-md glass-panel border-t md:border border-white/20 flex justify-around py-3 pb-6 md:pb-3 z-50 rounded-t-3xl md:rounded-3xl shadow-xl">
+                <button type="button" data-nav="home" onclick="app.switchTab('home')" class="nav-item active flex flex-col items-center gap-1.5 w-24 py-1.5">
                     <i class="ph ph-house text-[26px]"></i>
                     <span class="text-[10px] font-bold uppercase tracking-widest">Beranda</span>
                 </button>
-                <button onclick="app.switchTab('profile')" class="nav-item flex flex-col items-center gap-1.5 w-20 py-2">
+                <button type="button" data-nav="profile" onclick="app.switchTab('profile')" class="nav-item flex flex-col items-center gap-1.5 w-24 py-1.5">
                     <i class="ph ph-user text-[26px]"></i>
                     <span class="text-[10px] font-bold uppercase tracking-widest">Profil</span>
                 </button>
@@ -415,7 +506,7 @@
 
     <!-- MODAL INPUT / UPDATE KONTAK WA -->
     <div id="modal-wa" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[120] hidden items-center justify-center p-5">
-        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-white/20 shadow-2xl">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm md:max-w-md rounded-3xl p-6 border border-white/20 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <h3 id="modal-wa-title" class="font-bold text-base text-slate-800 dark:text-white">Input Nomor WhatsApp</h3>
                 <button type="button" onclick="app.closeWaModal()" class="text-slate-400 hover:text-danger text-xl"><i class="ph ph-x"></i></button>
@@ -435,7 +526,7 @@
 
     <!-- MODAL INFO BUKU RAMADHAN BELUM DIBUKA -->
     <div id="modal-ramadhan-locked" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[120] hidden items-center justify-center p-5">
-        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-white/20 shadow-2xl text-center">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-sm md:max-w-md rounded-3xl p-6 border border-white/20 shadow-2xl text-center">
             <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center text-3xl mx-auto mb-4">
                 <i class="ph-fill ph-lock-key"></i>
             </div>
@@ -595,11 +686,18 @@
                 document.getElementById('view-login').classList.add('flex');
             }
 
-            updateLogo(logoUrl) {
-                const img = document.querySelector('header img');
-                if (img) {
-                    img.src = logoUrl;
-                    img.style.display = 'block';
+			updateLogo(logoUrl) {
+                const headerImg = document.getElementById('header-school-logo') || document.querySelector('header img');
+                if (headerImg) {
+                    headerImg.src = logoUrl;
+                    headerImg.style.display = 'block';
+                }
+                const sidebarImg = document.getElementById('sidebar-school-logo');
+                const sidebarFallback = document.getElementById('sidebar-fallback-icon');
+                if (sidebarImg && logoUrl) {
+                    sidebarImg.src = logoUrl;
+                    sidebarImg.classList.remove('hidden');
+                    if (sidebarFallback) sidebarFallback.classList.add('hidden');
                 }
             }
 
@@ -731,11 +829,12 @@
 
             switchTab(tabId) {
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-                document.getElementById('page-' + tabId).classList.add('active');
+                document.getElementById('page-' + tabId)?.classList.add('active');
                 
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                const navIndex = tabId === 'home' ? 0 : 1;
-                document.querySelectorAll('.nav-item')[navIndex].classList.add('active');
+                document.querySelectorAll(`.nav-item[data-nav="${tabId}"]`).forEach(n => n.classList.add('active'));
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 			updateProfileUI() {
                 if (!this.studentData) return;
