@@ -2,7 +2,7 @@
 <html lang="id" class="antialiased">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buku Ramadhan Digital - SAKTI</title>
 
     <!-- Tailwind CSS CDN -->
@@ -78,27 +78,71 @@
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.32);
         }
 
+        /* Shell Responsif: HP (penuh) -> Tablet (dock bawah) -> Laptop (sidebar kiri) */
         .app-container {
-            max-width: 480px;
+            width: 100%;
+            max-width: 100%;
             margin: 0 auto;
             min-height: 100vh;
             position: relative;
             padding-bottom: 96px;
+        }
+        @media (min-width: 768px) {
+            .app-container {
+                padding-bottom: 108px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .app-container {
+                max-width: 1440px;
+                display: flex;
+                align-items: flex-start;
+                gap: 0.75rem;
+                padding-bottom: 32px;
+            }
         }
 
         /* Sembunyikan scrollbar horizontal pada pemilih hari */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Tab & Navigasi Bawah */
+        /* Tab & Navigasi (HP/Tablet Bottom Bar & Laptop Sidebar) */
         .tab-view { display: none; }
         .tab-view.active { display: block; animation: fadeIn 0.3s ease-out forwards; }
 
         .nav-item { color: #64748b; transition: all 0.25s ease; }
         html.dark .nav-item { color: #94a3b8; }
         .nav-item.active { color: #10b981; }
-        html.dark .nav-item.active { color: #34d399; text-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
-        .nav-item.active i { transform: scale(1.15) translateY(-2px); }
+        html.dark .nav-item.active { color: #34d399; }
+
+        #mobile-bottom-nav .nav-item.active i { transform: scale(1.15) translateY(-2px); }
+        html.dark #mobile-bottom-nav .nav-item.active { text-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
+
+        #desktop-sidebar .nav-item {
+            border: 1px solid transparent;
+        }
+        #desktop-sidebar .nav-item:hover {
+            background: rgba(16, 185, 129, 0.08);
+            color: #059669;
+        }
+        html.dark #desktop-sidebar .nav-item:hover {
+            color: #34d399;
+        }
+        #desktop-sidebar .nav-item.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(13, 148, 136, 0.10));
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #059669;
+        }
+        html.dark #desktop-sidebar .nav-item.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(13, 148, 136, 0.12));
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #34d399;
+        }
+
+        /* Offset dinamis toolbar baca Al-Qur'an agar selalu pas di bawah header */
+        #reader-sticky-bar {
+            top: var(--reader-sticky-top, 118px);
+        }
 
         /* ===================================================================== */
         /* TIPOGRAFI ARAB AL-QUR'AN & TAJWID BERWARNA (LINE-HEIGHT 2.4)          */
@@ -216,7 +260,7 @@
                 background-image: none !important;
                 color: #000000 !important;
             }
-            #app-shell, #ambient-bg, #toast-box, #mission-modal, #stars-modal {
+            #app-shell, #desktop-sidebar, #mobile-bottom-nav, #ambient-bg, #toast-box, #mission-modal, #stars-modal {
                 display: none !important;
             }
             #print-report {
@@ -267,54 +311,131 @@
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-bold tracking-[0.25em] uppercase animate-pulse">Memuat Buku Ramadhan...</p>
         </div>
 
-        <!-- HEADER STICKY -->
-        <header class="sticky top-0 z-40 glass-panel rounded-b-3xl px-4 pt-4 pb-3.5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <!-- Tombol Kembali ke Portal Siswa -->
-                <a href="index.html" class="h-9 px-3 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-300/50 dark:border-white/10 text-xs font-bold flex items-center gap-1.5 transition">
-                    <i class="ph ph-arrow-left text-base"></i>
-                    <span>Portal</span>
-                </a>
-
-                <!-- Badge Status Koneksi (Tersinkron Firebase / Mode Pratinjau) -->
-                <span id="conn-badge" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold tracking-wide flex items-center gap-1.5">
-                    <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    <span id="conn-text">Mode Pratinjau</span>
-                </span>
-
-                <!-- Kanan: Cetak PDF & Toggle Tema -->
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="app.printPDF()" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-500/25 flex items-center justify-center transition" title="Cetak / Unduh PDF">
-                        <i class="ph ph-printer text-lg"></i>
-                    </button>
-                    <button type="button" onclick="app.toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-amber-500/15 text-slate-600 dark:text-slate-300 hover:text-amber-500 border border-slate-300/50 dark:border-white/10 flex items-center justify-center transition" title="Ganti Tema">
-                        <i class="ph ph-moon dark:hidden text-lg"></i>
-                        <i class="ph ph-sun hidden dark:block text-lg text-amber-400"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Identitas Siswa & Judul -->
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+        <!-- SIDEBAR NAVIGASI (KHUSUS LAPTOP / DESKTOP >= 1024px) -->
+        <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:p-4 lg:pr-0 z-30">
+            <div class="glass-panel rounded-3xl p-4 flex flex-col h-full">
+                <!-- Brand & Logo Sekolah (sinkron dengan sakti_school_logo dari index.html) -->
+                <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-200/70 dark:border-slate-700/60">
+                    <img id="sidebar-school-logo" src="Logo.png" alt="Logo Sekolah" class="hidden w-11 h-11 rounded-2xl object-contain bg-white/80 dark:bg-slate-800/80 p-1 shadow-sm shrink-0" onerror="this.classList.add('hidden'); document.getElementById('sidebar-fallback-icon')?.classList.remove('hidden');">
+                    <div id="sidebar-fallback-icon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
                         <i class="ph-fill ph-moon-stars"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-sm font-extrabold font-cyber tracking-wide text-slate-800 dark:text-white truncate">BUKU RAMADHAN 1448 H</h1>
-                        <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate" id="student-name">Ahmad Fauzan</p>
-                        <div class="flex items-center gap-1.5 mt-0.5">
-                            <span id="student-class" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">XI MIPA 1</span>
-                            <span id="student-nis" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">2425.10.001</span>
-                        </div>
+                        <h1 class="text-xs font-extrabold font-cyber tracking-wide text-slate-800 dark:text-white leading-tight">BUKU RAMADHAN</h1>
+                        <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mt-0.5">1448 H • Portal SAKTI</p>
                     </div>
                 </div>
-                <div class="text-right shrink-0">
-                    <button type="button" onclick="app.openStarsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-600 dark:text-amber-400 font-bold text-xs transition active:scale-95" title="Klik untuk melihat rincian perolehan bintang">
+
+                <!-- Menu Utama Vertikal -->
+                <div class="space-y-1.5 flex-1 overflow-y-auto no-scrollbar">
+                    <button type="button" data-nav="jurnal" onclick="app.switchTab('jurnal')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                        <i class="ph-fill ph-notebook text-xl shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-extrabold leading-tight">Jurnal Harian</span>
+                            <span class="block text-[10px] opacity-70 truncate">Ibadah 1 – 30 Ramadhan</span>
+                        </div>
+                    </button>
+                    <button type="button" data-nav="quran" onclick="app.switchTab('quran')" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                        <i class="ph-fill ph-book-open-text text-xl shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-extrabold leading-tight">Al-Qur'an &amp; Tadarus</span>
+                            <span class="block text-[10px] opacity-70 truncate">114 Surah &amp; Tajwid</span>
+                        </div>
+                    </button>
+                    <button type="button" data-nav="misi" onclick="app.switchTab('misi')" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                        <i class="ph-fill ph-sparkle text-xl shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-extrabold leading-tight">30 Misi Harian</span>
+                            <span class="block text-[10px] opacity-70 truncate">Hikmah &amp; Kuis Mini</span>
+                        </div>
+                    </button>
+                    <button type="button" data-nav="lencana" onclick="app.switchTab('lencana')" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-left">
+                        <i class="ph-fill ph-medal text-xl shrink-0"></i>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-extrabold leading-tight">Statistik &amp; Lencana</span>
+                            <span class="block text-[10px] opacity-70 truncate">Apresiasi &amp; Rekap</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Aksi Cepat Bawah Sidebar -->
+                <div class="pt-4 mt-4 border-t border-slate-200/70 dark:border-slate-700/60 space-y-2">
+                    <button type="button" onclick="app.printPDF()" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-500/25 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                        <i class="ph-fill ph-printer text-base"></i>
+                        <span>Cetak PDF (A4)</span>
+                    </button>
+                    <a href="index.html" class="w-full py-2.5 px-3 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300/50 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition">
+                        <i class="ph ph-arrow-left text-base"></i>
+                        <span>Kembali ke Portal</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div id="main-content" class="flex-1 min-w-0 w-full">
+
+        <!-- HEADER STICKY ADAPTIF -->
+        <header id="main-header" class="sticky top-0 lg:top-4 z-40 glass-panel rounded-b-3xl lg:rounded-3xl mx-0 lg:mx-4 px-4 md:px-6 pt-4 pb-3.5 md:py-3.5 shadow-sm transition-all">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Baris 1 HP / Kanan Tablet & Desktop -->
+                <div class="flex items-center justify-between md:justify-end gap-2 md:order-2 shrink-0">
+                    <!-- Tombol Kembali ke Portal Siswa (HP & Tablet; di Laptop sudah ada di Sidebar) -->
+                    <a href="index.html" class="lg:hidden h-9 px-3 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-300/50 dark:border-white/10 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                        <i class="ph ph-arrow-left text-base"></i>
+                        <span>Portal</span>
+                    </a>
+
+                    <!-- Badge Status Koneksi (Tersinkron Firebase / Mode Pratinjau) -->
+                    <span id="conn-badge" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold tracking-wide flex items-center gap-1.5 shrink-0">
+                        <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span id="conn-text">Mode Pratinjau</span>
+                    </span>
+
+                    <!-- Bintang Keaktifan (Tablet & Desktop) -->
+                    <button type="button" onclick="app.openStarsModal()" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-600 dark:text-amber-400 font-bold text-xs transition active:scale-95 shrink-0" title="Klik untuk melihat rincian perolehan bintang">
                         <i class="ph-fill ph-star"></i>
-                        <span id="header-stars" class="font-mono">0</span>
+                        <span class="js-stars-mirror font-mono">0</span>
                         <i class="ph ph-info text-[11px] opacity-75"></i>
                     </button>
+
+                    <!-- Kanan: Cetak PDF (HP & Tablet) & Toggle Tema -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="app.printPDF()" class="lg:hidden w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-500/25 flex items-center justify-center transition" title="Cetak / Unduh PDF">
+                            <i class="ph ph-printer text-lg"></i>
+                        </button>
+                        <button type="button" onclick="app.toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-amber-500/15 text-slate-600 dark:text-slate-300 hover:text-amber-500 border border-slate-300/50 dark:border-white/10 flex items-center justify-center transition" title="Ganti Tema">
+                            <i class="ph ph-moon dark:hidden text-lg"></i>
+                            <i class="ph ph-sun hidden dark:block text-lg text-amber-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris 2 HP / Kiri Tablet & Desktop: Identitas Siswa & Judul -->
+                <div class="flex items-center justify-between gap-3 md:order-1 min-w-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="lg:hidden w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                            <i class="ph-fill ph-moon-stars"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="lg:hidden text-sm font-extrabold font-cyber tracking-wide text-slate-800 dark:text-white truncate">BUKU RAMADHAN 1448 H</h1>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-xs md:text-sm font-semibold md:font-extrabold text-slate-600 md:text-slate-800 dark:text-slate-300 md:dark:text-white truncate" id="student-name">Ahmad Fauzan</p>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="student-class" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">XI MIPA 1</span>
+                                    <span id="student-nis" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">2425.10.001</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bintang Keaktifan (HP) -->
+                    <div class="text-right shrink-0 md:hidden">
+                        <button type="button" onclick="app.openStarsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-600 dark:text-amber-400 font-bold text-xs transition active:scale-95" title="Klik untuk melihat rincian perolehan bintang">
+                            <i class="ph-fill ph-star"></i>
+                            <span id="header-stars" class="font-mono">0</span>
+                            <i class="ph ph-info text-[11px] opacity-75"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </header>
@@ -322,7 +443,7 @@
         <!-- ================================================================= -->
         <!-- TAB 1: JURNAL HARIAN (1 - 30 RAMADHAN)                            -->
         <!-- ================================================================= -->
-        <section id="tab-jurnal" class="tab-view active px-4 pt-4 space-y-4">
+        <section id="tab-jurnal" class="tab-view active px-4 md:px-6 lg:px-4 pt-4 md:pt-5 space-y-4 md:space-y-5">
 
             <!-- Pemilih Hari 1 - 30 Horizontal -->
             <div class="glass-panel rounded-2xl p-3">
@@ -351,6 +472,8 @@
                     <p id="paraf-note" class="text-[11px] text-sky-700/90 dark:text-sky-200/90 leading-relaxed">Jurnal hari ini telah diperiksa dan diverifikasi oleh guru.</p>
                 </div>
             </div>
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-start">
+                <div class="space-y-4 md:space-y-5">
 
             <!-- 1. STATUS PUASA -->
             <div class="glass-panel rounded-3xl p-4 space-y-3">
@@ -395,6 +518,8 @@
                     <!-- Dirender lewat JS -->
                 </div>
             </div>
+			</div>
+                <div class="space-y-4 md:space-y-5">
 
             <!-- 4. TADARUS AL-QUR'AN HARIAN -->
             <div class="glass-panel rounded-3xl p-4 space-y-3">
@@ -491,44 +616,49 @@
                 </div>
             </div>
 
-            <!-- TOMBOL SIMPAN JURNAL -->
-            <button type="button" id="btn-save-jurnal" onclick="app.saveCurrentDay()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <i id="save-icon" class="ph-fill ph-floppy-disk text-lg"></i>
-                <span id="save-label">Simpan Jurnal Hari ke-1</span>
-            </button>
+				</div>
+            </div>
 
-            <!-- TOMBOL KOSONGKAN / HAPUS JURNAL HARI INI (Hanya tampil jika sudah tersimpan & belum diparaf) -->
-            <button type="button" id="btn-delete-jurnal" onclick="app.deleteCurrentDay()" class="hidden w-full py-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 font-bold text-xs transition flex items-center justify-center gap-2">
-                <i class="ph ph-trash text-base"></i>
-                <span id="delete-label">Kosongkan / Hapus Jurnal Hari ke-1</span>
-            </button>
+            <!-- BAR AKSI SIMPAN & HAPUS JURNAL -->
+            <div class="flex flex-col sm:flex-row-reverse items-stretch sm:items-center gap-3 pt-1">
+                <button type="button" id="btn-save-jurnal" onclick="app.saveCurrentDay()" class="w-full sm:flex-1 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <i id="save-icon" class="ph-fill ph-floppy-disk text-lg"></i>
+                    <span id="save-label">Simpan Jurnal Hari ke-1</span>
+                </button>
+                <button type="button" id="btn-delete-jurnal" onclick="app.deleteCurrentDay()" class="hidden w-full sm:w-auto sm:px-6 py-3 sm:py-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 font-bold text-xs transition flex items-center justify-center gap-2 shrink-0">
+                    <i class="ph ph-trash text-base"></i>
+                    <span id="delete-label">Kosongkan / Hapus Jurnal Hari ke-1</span>
+                </button>
+            </div>
         </section>
 
         <!-- ================================================================= -->
         <!-- TAB 2: AL-QUR'AN & TADARUS (2 KHAT + SMART BOOKMARK)              -->
         <!-- ================================================================= -->
-        <section id="tab-quran" class="tab-view px-4 pt-4 space-y-4">
+        <section id="tab-quran" class="tab-view px-4 md:px-6 lg:px-4 pt-4 md:pt-5 space-y-4 md:space-y-5">
 
             <!-- Kartu Progres Khatam & Smart Bookmark -->
-            <div class="glass-panel rounded-3xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                            <i class="ph-fill ph-book-open-text text-sm"></i> Progres Tadarus Al-Qur'an
-                        </p>
-                        <div class="flex items-baseline gap-1.5 mt-0.5">
-                            <span id="quran-total-ayat" class="text-2xl font-black font-mono text-slate-800 dark:text-white">0</span>
-                            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">/ 6.236 ayat</span>
+            <div class="glass-panel rounded-3xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+                <div class="flex-1 space-y-3 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                                <i class="ph-fill ph-book-open-text text-sm"></i> Progres Tadarus Al-Qur'an
+                            </p>
+                            <div class="flex items-baseline gap-1.5 mt-0.5">
+                                <span id="quran-total-ayat" class="text-2xl font-black font-mono text-slate-800 dark:text-white">0</span>
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">/ 6.236 ayat</span>
+                            </div>
                         </div>
+                        <span id="quran-pct-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-extrabold text-xs border border-emerald-500/25">0.0%</span>
                     </div>
-                    <span id="quran-pct-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-extrabold text-xs border border-emerald-500/25">0.0%</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div id="quran-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                        <div id="quran-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
                 </div>
 
                 <!-- Smart Bookmark: Lanjutkan Tadarus Otomatis -->
-                <div id="smart-bookmark-card" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2.5">
+                <div id="smart-bookmark-card" class="hidden pt-2 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2.5 lg:w-[360px] lg:shrink-0">
                     <div class="min-w-0">
                         <p id="smart-bookmark-last" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200 truncate"></p>
                         <p id="smart-bookmark-next" class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 truncate"></p>
@@ -541,8 +671,8 @@
             </div>
 
             <!-- DAFTAR 114 SURAH -->
-            <div id="quran-list-view" class="space-y-3">
-                <div class="relative">
+            <div id="quran-list-view" class="space-y-3 md:space-y-4">
+                <div class="relative md:max-w-lg">
                     <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
                     <input type="text" id="quran-search" oninput="app.filterSurahList()" placeholder="Cari surah (contoh: Yasin, Al-Kahfi, 18)..." class="w-full pl-10 pr-4 py-3 rounded-2xl glass-panel text-xs font-medium outline-none focus:ring-2 focus:ring-emerald-500/40">
                 </div>
@@ -551,15 +681,15 @@
                     Mode Offline: Menampilkan 6 surah pilihan. Hubungkan internet untuk membuka seluruh 114 surah.
                 </div>
 
-                <div id="surah-list-container" class="space-y-2.5">
+                <div id="surah-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-3">
                     <!-- Daftar surah dirender lewat JS -->
                 </div>
             </div>
 
             <!-- TAMPILAN BACA SURAH (2 VERSI KHAT + UKURAN HURUF + 1 KLIK SELESAI) -->
-            <div id="quran-reader-view" class="hidden space-y-3">
-                <!-- Header Kontrol Baca Surah -->
-                <div class="glass-panel rounded-3xl p-3.5 space-y-3 sticky top-[118px] z-30">
+            <div id="quran-reader-view" class="hidden max-w-4xl mx-auto space-y-3 md:space-y-4">
+                <!-- Header Kontrol Baca Surah (sticky offset otomatis via JS) -->
+                <div id="reader-sticky-bar" class="glass-panel rounded-3xl p-3.5 md:p-4 space-y-3 sticky z-30">
                     <div class="flex items-center justify-between gap-2">
                         <button type="button" onclick="app.closeSurahReader()" class="h-8 px-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 transition shrink-0">
                             <i class="ph ph-arrow-left"></i> Daftar
@@ -633,8 +763,8 @@
         <!-- ================================================================= -->
         <!-- TAB 3: 30 MISI HARIAN RAMADHAN                                    -->
         <!-- ================================================================= -->
-        <section id="tab-misi" class="tab-view px-4 pt-4 space-y-4">
-            <div class="glass-panel rounded-3xl p-4 flex items-center justify-between gap-3">
+        <section id="tab-misi" class="tab-view px-4 md:px-6 lg:px-4 pt-4 md:pt-5 space-y-4 md:space-y-5">
+            <div class="glass-panel rounded-3xl p-4 md:p-5 flex items-center justify-between gap-3">
                 <div>
                     <h2 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
                         <i class="ph-fill ph-sparkle text-amber-500"></i> 30 Misi Harian Ramadhan
@@ -653,7 +783,7 @@
                 </div>
             </div>
 
-            <div id="missions-grid" class="grid grid-cols-2 gap-3">
+            <div id="missions-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
                 <!-- 30 Kartu Misi dirender lewat JS -->
             </div>
         </section>
@@ -661,13 +791,13 @@
         <!-- ================================================================= -->
         <!-- TAB 4: STATISTIK, 12 LENCANA APRESIASI, & CETAK PDF               -->
         <!-- ================================================================= -->
-        <section id="tab-lencana" class="tab-view px-4 pt-4 space-y-4">
+        <section id="tab-lencana" class="tab-view px-4 md:px-6 lg:px-4 pt-4 md:pt-5 space-y-4 md:space-y-5">
             <!-- Ringkasan Statistik Pribadi -->
-            <div class="glass-panel rounded-3xl p-4 space-y-3">
+            <div class="glass-panel rounded-3xl p-4 md:p-5 space-y-3">
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                     <i class="ph-fill ph-chart-bar text-base"></i> Ringkasan Ibadahmu
                 </h2>
-                <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-3 text-center">
                     <div class="p-2.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
                         <div id="stat-filled" class="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">0</div>
                         <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Hari Diisi</div>
@@ -708,22 +838,26 @@
                         <strong id="badge-unlocked-count" class="text-amber-600 dark:text-amber-400">0</strong> / 12 Terbuka
                     </span>
                 </div>
-                <div id="badges-grid" class="grid grid-cols-2 gap-2.5">
+                <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 md:gap-3">
                     <!-- 12 Lencana dirender lewat JS -->
                 </div>
             </div>
 
             <!-- Tombol Cetak / Unduh PDF -->
-            <button type="button" onclick="app.printPDF()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 dark:from-emerald-600 dark:to-teal-600 text-white font-extrabold text-xs tracking-wide shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                <i class="ph-fill ph-printer text-lg"></i>
-                <span>Cetak / Unduh PDF Buku Ramadhan (A4)</span>
-            </button>
+            <div class="flex md:justify-end">
+                <button type="button" onclick="app.printPDF()" class="w-full md:w-auto md:px-8 py-4 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 dark:from-emerald-600 dark:to-teal-600 text-white font-extrabold text-xs tracking-wide shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                    <i class="ph-fill ph-printer text-lg"></i>
+                    <span>Cetak / Unduh PDF Buku Ramadhan (A4)</span>
+                </button>
+            </div>
         </section>
 
+        </div><!-- Penutup #main-content -->
+
         <!-- ================================================================= -->
-        <!-- BOTTOM NAVIGATION (4 TAB)                                         -->
+        <!-- BOTTOM NAVIGATION (HP PENUH / TABLET DOCK / SEMBUNYI DI LAPTOP)   -->
         <!-- ================================================================= -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] glass-panel border-t border-white/25 flex justify-around py-2.5 pb-5 z-40 rounded-t-3xl">
+        <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 md:bottom-4 left-1/2 -translate-x-1/2 w-full md:max-w-lg glass-panel border-t md:border border-white/25 flex justify-around py-2.5 pb-5 md:pb-2.5 z-40 rounded-t-3xl md:rounded-3xl shadow-xl">
             <button type="button" data-nav="jurnal" onclick="app.switchTab('jurnal')" class="nav-item active flex flex-col items-center gap-1 w-1/4 py-1">
                 <i class="ph-fill ph-notebook text-2xl transition-transform"></i>
                 <span class="text-[10px] font-bold tracking-wide">Jurnal</span>
@@ -747,7 +881,7 @@
     <!-- MODAL DETAIL MISI HARIAN                                              -->
     <!-- ===================================================================== -->
     <div id="mission-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-[460px] max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-[460px] md:max-w-xl lg:max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-5 md:p-6 space-y-4 shadow-2xl">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <span id="mm-day-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase">Hari ke-1</span>
@@ -798,7 +932,7 @@
     <!-- MODAL RINCIAN PEROLEHAN BINTANG KEAKTIFAN                             -->
     <!-- ===================================================================== -->
     <div id="stars-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-[460px] max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-[460px] md:max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-5 md:p-6 space-y-4 shadow-2xl">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">
@@ -822,7 +956,7 @@
                 </div>
             </div>
 
-            <div id="stars-breakdown-list" class="space-y-2">
+            <div id="stars-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <!-- Dirender lewat JS -->
             </div>
 
@@ -833,7 +967,7 @@
     </div>
 
     <!-- Toast Notifikasi -->
-    <div id="toast-box" class="toast-hidden fixed bottom-24 left-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl whitespace-nowrap max-w-[90vw] truncate">
+    <div id="toast-box" class="toast-hidden fixed bottom-24 lg:bottom-6 left-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl whitespace-nowrap max-w-[90vw] truncate">
         <span id="toast-msg">Tersimpan</span>
     </div>
 
@@ -1193,6 +1327,8 @@
             // -----------------------------------------------------------------
             async init() {
                 this.applySavedTheme();
+                this.applySchoolLogo();
+                this.initResponsiveLayout();
                 this.applyArabicSizeStyle();
                 this.renderDayPills();
                 this.renderSholatSunnahChips();
@@ -1212,9 +1348,36 @@
             }
 
             applySavedTheme() {
-                const isDark = localStorage.getItem('theme') === 'dark' ||
-                    (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                const savedTheme = localStorage.getItem('theme');
+                const isDark = savedTheme === 'dark' || !savedTheme;
                 document.documentElement.classList.toggle('dark', isDark);
+            }
+
+            applySchoolLogo() {
+                const savedLogo = localStorage.getItem('sakti_school_logo');
+                const img = document.getElementById('sidebar-school-logo');
+                const fallback = document.getElementById('sidebar-fallback-icon');
+                if (savedLogo && img) {
+                    img.src = savedLogo;
+                    img.classList.remove('hidden');
+                    if (fallback) fallback.classList.add('hidden');
+                }
+            }
+
+            initResponsiveLayout() {
+                const updateStickyOffset = () => {
+                    const header = document.getElementById('main-header');
+                    if (!header) return;
+                    const topPx = parseFloat(getComputedStyle(header).top) || 0;
+                    const offset = Math.ceil(topPx + header.offsetHeight + 10);
+                    document.documentElement.style.setProperty('--reader-sticky-top', `${offset}px`);
+                };
+                updateStickyOffset();
+                window.addEventListener('resize', updateStickyOffset);
+                const headerEl = document.getElementById('main-header');
+                if (headerEl && typeof ResizeObserver !== 'undefined') {
+                    new ResizeObserver(updateStickyOffset).observe(headerEl);
+                }
             }
 
             toggleTheme() {
@@ -1285,6 +1448,15 @@
 
                     this.nis = savedNis;
                     this.isDemo = false;
+						// Opsional: cek status buka/tutup dari guru seperti di index.html
+					 try {
+						 const statusSnap = await getDoc(doc(this.db, 'pengaturan', 'ramadhan'));
+						 if (!statusSnap.exists() || statusSnap.data().aktif !== true) {
+							 alert('Buku Ramadhan belum dibuka oleh guru.');
+							 window.location.href = 'index.html';
+							 return;
+						 }
+					 } catch (e) { /* Abaikan jika aturan Firestore membatasi baca pengaturan */ }
 
                     // Ambil profil siswa dari koleksi siswa/{nis}
                     try {
@@ -1365,7 +1537,9 @@
                 document.getElementById('student-name').textContent = this.data.nama;
                 document.getElementById('student-class').textContent = this.data.kelas;
                 document.getElementById('student-nis').textContent = this.data.nis;
-                document.getElementById('header-stars').textContent = String(this.data.stars || 0);
+                document.querySelectorAll('#header-stars, .js-stars-mirror').forEach(el => {
+                    el.textContent = String(this.data.stars || 0);
+                });
             }
 
             // -----------------------------------------------------------------
@@ -1376,9 +1550,8 @@
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
 
                 const view = document.getElementById(`tab-${tabName}`);
-                const nav = document.querySelector(`.nav-item[data-nav="${tabName}"]`);
                 if (view) view.classList.add('active');
-                if (nav) nav.classList.add('active');
+                document.querySelectorAll(`.nav-item[data-nav="${tabName}"]`).forEach(el => el.classList.add('active'));
 
                 if (tabName === 'jurnal') this.updateJurnalTadarusHint();
                 if (tabName === 'quran') this.updateQuranProgressUI();
@@ -2051,7 +2224,7 @@
             async loadQuranSurahList() {
                 const container = document.getElementById('surah-list-container');
                 if (container) {
-                    container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 animate-pulse">Memuat daftar 114 surah...</div>`;
+                    container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400 animate-pulse">Memuat daftar 114 surah...</div>`;
                 }
 
                 try {
@@ -2079,7 +2252,7 @@
                 if (!container) return;
 
                 if (!list || list.length === 0) {
-                    container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Surah tidak ditemukan.</div>`;
+                    container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">Surah tidak ditemukan.</div>`;
                     return;
                 }
 
@@ -2801,8 +2974,9 @@
             recalculateStars() {
                 const bd = this.computeStarBreakdown();
                 this.data.stars = bd.total;
-                const headerEl = document.getElementById('header-stars');
-                if (headerEl) headerEl.textContent = String(bd.total);
+                document.querySelectorAll('#header-stars, .js-stars-mirror').forEach(el => {
+                    el.textContent = String(bd.total);
+                });
                 const misiEl = document.getElementById('misi-stars-count');
                 if (misiEl) misiEl.textContent = String(bd.total);
                 return bd;
